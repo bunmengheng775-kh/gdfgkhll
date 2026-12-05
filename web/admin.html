@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="km">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>គ្រប់គ្រងការទិញ PRO - Admin</title>
+  <link href="https://fonts.googleapis.com/css2?family=Battambang:wght@400;700&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      margin: 0;
+      font-family: "Battambang", system-ui, sans-serif;
+      background: #0b1120;
+      color: #f1f5f9;
+      padding: 24px;
+    }
+    .container { max-width: 960px; margin: 0 auto; }
+    .card {
+      background: #111a2e;
+      border: 1px solid #253456;
+      border-radius: 14px;
+      padding: 20px;
+      margin-bottom: 20px;
+    }
+    input, select, button {
+      font-family: inherit;
+      padding: 10px 14px;
+      border-radius: 8px;
+      border: 1px solid #253456;
+    }
+    input, select { background: #0b1324; color: #f1f5f9; width: 220px; }
+    button {
+      background: #38bdf8;
+      color: #04101f;
+      font-weight: 700;
+      cursor: pointer;
+      border: none;
+    }
+    button.approve { background: #22c55e; color: #041f0e; }
+    button.reject { background: #ef4444; color: #fff; }
+    table { width: 100%; border-collapse: collapse; margin-top: 12px; }
+    th, td { padding: 10px; border-bottom: 1px solid #253456; text-align: left; font-size: 14px; }
+    .status-pending { color: #f59e0b; }
+    .status-approved { color: #22c55e; }
+    .status-rejected { color: #ef4444; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="card">
+      <h2 style="margin-top:0;">ទំព័រគ្រប់គ្រងការបញ្ជាទិញ PRO (Admin)</h2>
+      <input id="adminPass" type="password" placeholder="បញ្ចូលលេខសម្ងាត់ Admin" />
+      <button onclick="loadOrders()">ចូលមើលការបញ្ជាទិញ</button>
+      <a href="/" style="color:#38bdf8; margin-left:14px;">ត្រឡប់ទៅទំព័រដើម</a>
+    </div>
+
+    <div class="card">
+      <h3 style="margin-top:0;">បើក PRO ឱ្យ User ដោយប្រើ User ID (Owner)</h3>
+      <div style="display:flex; gap:10px; flex-wrap:wrap; align-items:center;">
+        <input id="grantUserId" type="number" placeholder="បញ្ចូល Telegram User ID" />
+        <select id="grantPlan">
+          <option value="1m">១ ខែ (30 ថ្ងៃ - $1)</option>
+          <option value="3m">៣ ខែ (90 ថ្ងៃ - $3)</option>
+          <option value="6m">៦ ខែ (180 ថ្ងៃ - $5)</option>
+          <option value="1y">១ ឆ្នាំ (365 ថ្ងៃ - $10)</option>
+        </select>
+        <button class="approve" onclick="grantPro()">បើក PRO ឥឡូវនេះ</button>
+      </div>
+      <div id="grantMsg" style="margin-top:10px; font-size:14px;"></div>
+    </div>
+
+    <div class="card">
+      <table>
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Telegram ID</th>
+            <th>Username</th>
+            <th>គម្រោង</th>
+            <th>ទូទាត់</th>
+            <th>លេខយោង</th>
+            <th>ថ្ងៃផុតកំណត់</th>
+            <th>ស្ថានភាព</th>
+          </tr>
+        </thead>
+        <tbody id="ordersBody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <script>
+    async function loadOrders() {
+      const pass = document.getElementById("adminPass").value;
+      const res = await fetch("/api/admin/orders", {
+        headers: { "X-Admin-Password": pass },
+      });
+      if (!res.ok) {
+        alert("លេខសម្ងាត់មិនត្រឹមត្រូវ!");
+        return;
+      }
+      const data = await res.json();
+      const tbody = document.getElementById("ordersBody");
+      tbody.innerHTML = "";
+      data.orders.forEach((o) => {
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+          <td>${o.id}</td>
+          <td>${o.telegram_id}</td>
+          <td>${o.username ? "@" + o.username : "-"}</td>
+          <td>${o.plan_id} ($${o.amount_usd})</td>
+          <td>${o.payment_method}</td>
+          <td>${o.payment_ref}</td>
+          <td>${o.expires_at_formatted || "-"}</td>
+          <td class="status-${o.status}">${o.status === "approved" ? "បានទិញរួច" : o.status}</td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    async function grantPro() {
+      const pass = document.getElementById("adminPass").value;
+      const uid = Number(document.getElementById("grantUserId").value);
+      const planId = document.getElementById("grantPlan").value;
+      const msg = document.getElementById("grantMsg");
+      if (!pass) {
+        alert("សូមបញ្ចូលលេខសម្ងាត់ Admin ជាមុនសិន!");
+        return;
+      }
+      if (!uid || uid <= 0) {
+        msg.style.color = "#ef4444";
+        msg.textContent = "សូមបញ្ចូល Telegram User ID ឱ្យត្រឹមត្រូវ!";
+        return;
+      }
+      const res = await fetch("/api/admin/grant", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "X-Admin-Password": pass,
+        },
+        body: JSON.stringify({ telegram_id: uid, plan_id: planId }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        msg.style.color = "#ef4444";
+        msg.textContent = data.detail || "មានបញ្ហា!";
+        return;
+      }
+      msg.style.color = "#22c55e";
+      msg.textContent = `បានបើក PRO ឱ្យ ID ${uid} រួចរាល់! (ផុតកំណត់ថ្ងៃទី ${data.grant.expires_at_formatted})`;
+      document.getElementById("grantUserId").value = "";
+      loadOrders();
+    }
+
+    async function act(id, action) {
+      const pass = document.getElementById("adminPass").value;
+      const res = await fetch(`/api/admin/orders/${id}/${action}`, {
+        method: "POST",
+        headers: { "X-Admin-Password": pass },
+      });
+      if (res.ok) loadOrders();
+    }
+  </script>
+</body>
+</html>

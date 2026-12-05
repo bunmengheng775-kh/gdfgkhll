@@ -1,0 +1,480 @@
+<!DOCTYPE html>
+<html lang="km">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ទិញគម្រោង PRO - បូតបំប្លែងសំឡេងខ្មែរ</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Battambang:wght@400;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #0b1120;
+      --card: #111a2e;
+      --border: #253456;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --primary: #38bdf8;
+      --primary-dark: #0284c7;
+      --gold: #f59e0b;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Battambang", system-ui, sans-serif;
+      background: radial-gradient(circle at top, #172554 0%, var(--bg) 55%);
+      color: var(--text);
+      line-height: 1.7;
+    }
+    .container {
+      max-width: 980px;
+      margin: 0 auto;
+      padding: 36px 18px 64px;
+    }
+    header {
+      text-align: center;
+      margin-bottom: 34px;
+    }
+    .badge {
+      display: inline-block;
+      background: rgba(245, 158, 11, 0.15);
+      color: var(--gold);
+      border: 1px solid rgba(245, 158, 11, 0.4);
+      padding: 4px 14px;
+      border-radius: 999px;
+      font-size: 14px;
+      margin-bottom: 10px;
+    }
+    h1 {
+      margin: 6px 0 10px;
+      font-size: clamp(24px, 4vw, 38px);
+    }
+    .subtitle {
+      color: var(--muted);
+      max-width: 640px;
+      margin: 0 auto;
+    }
+    .plans {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 18px;
+      margin-bottom: 28px;
+    }
+    .plan-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      transition: transform 0.18s ease, border-color 0.18s ease;
+    }
+    .plan-card:hover {
+      transform: translateY(-3px);
+      border-color: var(--gold);
+    }
+    .plan-card.popular {
+      border-color: var(--gold);
+      background: linear-gradient(180deg, rgba(245, 158, 11, 0.1), var(--card));
+    }
+    .plan-price {
+      font-size: 32px;
+      font-weight: 700;
+      color: var(--gold);
+      margin: 6px 0;
+    }
+    ul {
+      padding-left: 18px;
+      margin: 12px 0 20px;
+      color: var(--muted);
+      font-size: 14px;
+    }
+    li { margin-bottom: 6px; }
+    .btn {
+      display: inline-block;
+      width: 100%;
+      padding: 12px 18px;
+      border: none;
+      border-radius: 10px;
+      background: linear-gradient(90deg, var(--gold), #fbbf24);
+      color: #1f1300;
+      font-weight: 700;
+      font-size: 16px;
+      font-family: inherit;
+      cursor: pointer;
+      text-decoration: none;
+      text-align: center;
+    }
+    .btn-blue {
+      background: linear-gradient(90deg, var(--primary), var(--primary-dark));
+      color: #04101f;
+    }
+    .modal .alert.ok {
+      background: #dcfce7;
+      border-color: #86efac;
+      color: #166534;
+    }
+    .modal .alert.err {
+      background: #fee2e2;
+      border-color: #fca5a5;
+      color: #991b1b;
+    }
+    .btn-bank {
+      background: linear-gradient(90deg, #1d4ed8, #1e40af);
+      color: #fff;
+      margin-bottom: 10px;
+    }
+    .btn-ghost {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--muted);
+      margin-top: 8px;
+    }
+    .alert {
+      margin-top: 14px;
+      padding: 12px 14px;
+      border-radius: 10px;
+      display: none;
+      font-size: 14px;
+    }
+    .alert.ok {
+      display: block;
+      background: rgba(34, 197, 94, 0.14);
+      border: 1px solid rgba(34, 197, 94, 0.45);
+      color: #bbf7d0;
+    }
+    .alert.err {
+      display: block;
+      background: rgba(239, 68, 68, 0.14);
+      border: 1px solid rgba(239, 68, 68, 0.45);
+      color: #fecaca;
+    }
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 23, 0.8);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 50;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      background: #ffffff;
+      color: #0f172a;
+      border-radius: 22px;
+      max-width: 315px;
+      width: 100%;
+      overflow: hidden;
+      text-align: center;
+      position: relative;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+      padding-bottom: 16px;
+    }
+    .modal-close {
+      position: absolute;
+      top: 12px;
+      right: 12px;
+      width: 30px;
+      height: 30px;
+      border-radius: 999px;
+      border: none;
+      background: rgba(255, 255, 255, 0.25);
+      color: #fff;
+      font-size: 18px;
+      line-height: 30px;
+      cursor: pointer;
+      z-index: 2;
+    }
+    .qr-wrap {
+      background: #fff;
+      width: 100%;
+      margin: 0;
+    }
+    .qr-wrap img {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+    .modal-actions {
+      padding: 2px 20px 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 7px;
+    }
+    .scan-label {
+      font-size: 14px;
+      font-weight: 700;
+      color: #1e293b;
+      margin-bottom: 0;
+    }
+    .btn-acleda {
+      display: inline-block;
+      background: #004e75;
+      color: #fff;
+      text-decoration: none;
+      font-weight: 700;
+      font-size: 14px;
+      padding: 8px 34px;
+      border-radius: 999px;
+      transition: opacity 0.15s ease;
+    }
+    .btn-acleda:hover { opacity: 0.9; }
+    .btn-download {
+      color: #0e7490;
+      font-size: 13px;
+      font-weight: 700;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .wait-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      color: #64748b;
+      font-size: 13px;
+      margin-top: 6px;
+    }
+    .spinner {
+      width: 14px;
+      height: 14px;
+      border: 2px solid #cbd5e1;
+      border-top-color: #0e7490;
+      border-radius: 50%;
+      animation: spin 0.9s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .btn-paid-soft {
+      margin-top: 6px;
+      background: #0ea5e9;
+      color: #fff;
+      border: none;
+      border-radius: 999px;
+      padding: 9px 22px;
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .accept-bar {
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      width: fit-content;
+      margin: 0 auto 24px;
+    }
+    .accept-label {
+      color: var(--text);
+      font-size: 13px;
+      font-weight: 700;
+    }
+    .accept-logos {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .accept-logos img {
+      height: 22px;
+      width: auto;
+      border-radius: 4px;
+      object-fit: cover;
+      display: block;
+    }
+    footer {
+      text-align: center;
+      margin-top: 32px;
+      color: var(--muted);
+      font-size: 14px;
+    }
+    a { color: var(--primary); }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="badge">បូតបំប្លែងសំឡេងខ្មែរទៅជាអក្សរ</div>
+      <h1>ដំឡើងគណនីទៅជា PRO</h1>
+      <p class="subtitle">
+        ជ្រើសរើសគម្រោង រួចស្កេន QR Code (ABA / KHQR) ដើម្បីបើកដំណើរការគណនី PRO ភ្លាមៗ។
+      </p>
+    </header>
+
+    <div class="plans" id="plansContainer"></div>
+
+    <div class="accept-bar">
+      <span class="accept-label">We accept:</span>
+      <div class="accept-logos">
+        <img src="/logos/khqr.jpg" alt="KHQR" />
+        <img src="/logos/aba.jpg" alt="ABA Bank" />
+        <img src="/logos/acleda.jpg" alt="ACLEDA Bank" />
+      </div>
+    </div>
+
+    <footer>
+      <a id="botLink" href="https://t.me/sound_tool_bot" target="_blank">បើកបូត Telegram</a>
+    </footer>
+  </div>
+
+  <!-- KHQR Modal -->
+  <div class="modal-backdrop" id="qrModal">
+    <div class="modal">
+      <button class="modal-close" type="button" onclick="closeModal()" aria-label="Close">×</button>
+      <div class="qr-wrap">
+        <img id="qrImg" alt="KHQR Payment Code" />
+      </div>
+
+      <div class="modal-actions">
+        <div class="scan-label">Scan to Pay</div>
+        <a id="bankAppBtn" class="btn-acleda" target="_blank" rel="noopener">Open ACLEDA</a>
+        <a id="downloadQrBtn" class="btn-download" download="khqr.jpg">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+            <polyline points="7 10 12 15 17 10"/>
+            <line x1="12" y1="15" x2="12" y2="3"/>
+          </svg>
+          <span>Download KHQR</span>
+        </a>
+
+        <div id="waitRow" class="wait-row">
+          <span class="spinner"></span>
+          <span>កំពុងរង់ចាំការទូទាត់...</span>
+        </div>
+
+        <a id="claimLinkBtn" class="btn" style="display:none; margin-top:4px;" target="_blank">បើកបូត Telegram ដើម្បីប្រើឥឡូវនេះ</a>
+        <div id="modalAlert" class="alert" style="width:100%;"></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const params = new URLSearchParams(window.location.search);
+    const urlUserId = Number(params.get("user_id") || 0);
+    const urlUsername = params.get("username") || "";
+    let activePlan = null;
+    let countdownTimer = null;
+
+    async function loadConfig() {
+      const res = await fetch("/api/config");
+      const data = await res.json();
+      document.getElementById("botLink").href = `https://t.me/${data.bot_username}`;
+
+      const container = document.getElementById("plansContainer");
+      container.innerHTML = "";
+      data.plans.forEach((plan, idx) => {
+        const card = document.createElement("div");
+        card.className = "plan-card" + (idx === 1 ? " popular" : "");
+        card.innerHTML = `
+          <div>
+            <div style="font-size:18px; font-weight:700;">${plan.name_km}</div>
+            <div class="plan-price">$${plan.price_usd.toFixed(2)}</div>
+            <ul>
+              <li>ប្រើបាន <strong>${plan.days} ថ្ងៃ</strong></li>
+              <li>ផ្ញើសំឡេងវែង <strong>គ្មានដែនកំណត់</strong></li>
+              <li>គ្មានដែនកំណត់ចំនួនដងក្នុងមួយថ្ងៃ</li>
+              <li>អក្សរខ្មែរសុទ្ធ និងល្បឿនលឿន</li>
+            </ul>
+          </div>
+          <button class="btn" type="button">ទិញឥឡូវនេះ</button>
+        `;
+        card.querySelector("button").onclick = () => openQrModal(plan);
+        container.appendChild(card);
+      });
+    }
+
+    function openQrModal(plan) {
+      if (countdownTimer) {
+        clearTimeout(countdownTimer);
+        countdownTimer = null;
+      }
+      activePlan = plan;
+      document.getElementById("modalAlert").className = "alert";
+      document.getElementById("waitRow").style.display = "flex";
+      document.getElementById("claimLinkBtn").style.display = "none";
+      document.getElementById("downloadQrBtn").style.display = "inline-flex";
+
+      const bankBtn = document.getElementById("bankAppBtn");
+      if (plan.bank_url) {
+        bankBtn.href = plan.bank_url;
+        bankBtn.style.display = "inline-block";
+      } else {
+        bankBtn.style.display = "none";
+      }
+
+      const qrUrl = `/qr/${plan.id}.jpg?t=${Date.now()}`;
+      document.getElementById("qrImg").src = qrUrl;
+      const dlBtn = document.getElementById("downloadQrBtn");
+      dlBtn.href = `/qr/${plan.id}.jpg`;
+      dlBtn.download = `khqr-${plan.id}.jpg`;
+      document.getElementById("qrModal").classList.add("open");
+
+      countdownTimer = setTimeout(() => {
+        countdownTimer = null;
+        confirmPaid();
+      }, 54000);
+    }
+
+    function closeModal() {
+      if (countdownTimer) {
+        clearTimeout(countdownTimer);
+        countdownTimer = null;
+      }
+      document.getElementById("qrModal").classList.remove("open");
+    }
+
+    async function confirmPaid() {
+      const alertBox = document.getElementById("modalAlert");
+      try {
+        const res = await fetch("/api/orders", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            telegram_id: urlUserId,
+            username: urlUsername,
+            plan_id: activePlan.id,
+            payment_method: "KHQR",
+          }),
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.detail || "មានបញ្ហាក្នុងការបញ្ជាទិញ");
+
+        document.getElementById("bankAppBtn").style.display = "none";
+        document.getElementById("downloadQrBtn").style.display = "none";
+        document.getElementById("waitRow").style.display = "none";
+        alertBox.className = "alert ok";
+
+        const exp = data.order.expires_at_formatted || "";
+        if (urlUserId > 0) {
+          const linkBtn = document.getElementById("claimLinkBtn");
+          linkBtn.href = document.getElementById("botLink").href;
+          linkBtn.textContent = "បើកបូត Telegram ដើម្បីប្រើឥឡូវនេះ";
+          linkBtn.style.display = "inline-block";
+          alertBox.textContent = `បានទិញរួច! (#${data.order.id}) គណនី PRO ត្រូវបានបើកដំណើរការភ្លាមៗ (ផុតកំណត់ថ្ងៃទី ${exp})`;
+        } else {
+          const linkBtn = document.getElementById("claimLinkBtn");
+          linkBtn.href = data.claim_url;
+          linkBtn.textContent = "បើកបូត Telegram ដើម្បីប្រើឥឡូវនេះ";
+          linkBtn.style.display = "inline-block";
+          alertBox.textContent = `បានទិញរួច! (#${data.order.id}) ផុតកំណត់ថ្ងៃទី ${exp} — សូមចុចប៊ូតុងខាងលើដើម្បីភ្ជាប់ និងប្រើភ្លាមៗ។`;
+        }
+      } catch (err) {
+        alertBox.className = "alert err";
+        alertBox.textContent = err.message;
+      }
+    }
+
+    loadConfig();
+  </script>
+</body>
+</html>
